@@ -237,7 +237,9 @@ const L = [
       if (!has(r, '小美的蛋糕要插 16 根蠟燭')) return '印出的句子要和「小美的蛋糕要插 16 根蠟燭」一模一樣，16 前後各有一個空格。';
       if (!/f["']/.test(r.code)) return '句子對了！這一步請練習用 f-string，在引號前加上 f。';
       const r2 = await h.runWith(r.code, 'name', '"阿明"');
-      return (r2 && has(r2, '阿明的蛋糕要插 16 根蠟燭')) || '把 name 換成別人時句子沒跟著變，請用 {name} 代替直接寫「小美」。';
+      if (!r2) return '請保留 name = "小美" 這一行，系統會換一個名字來測試。';
+      if (r2.out.some(x => x.includes('阿明'))) return true;
+      return `系統把 name 換成「阿明」測試時，你的程式印出「${lines(r2).join('、')}」。名字沒有跟著變，代表句子裡的「小美」是直接寫死的，請改用 {name}。`;
     } },
   { title: '更新變數的值',
     body: `${ex('score = 60\nscore = score + 10\nprint(score)')}<p>第二行的意思是：先算右邊（原本的 60 加 10），再把結果存回 <code>score</code>，所以會印出 70。這種寫法太常用，因此有簡寫：</p>${ex('score += 10', '簡寫')}`,
@@ -370,10 +372,11 @@ async function exec(code) {
 }
 
 const helper = {
+  // 把每一行「name = 固定值」（字串或數字）都換成 val 再執行，用來確認程式真的用了變數
   runWith: async (code, name, val) => {
-    const re = new RegExp('^(' + name + '\\s*=\\s*).+$', 'm');
-    if (!re.test(code)) return null;
-    return exec(code.replace(re, (m, p) => p + val));
+    const re = new RegExp('^(\\s*' + name + '\\s*=\\s*)("[^"\\n]*"|\'[^\'\\n]*\'|-?\\d+(?:\\.\\d+)?)(\\s*(?:#.*)?)$', 'gm');
+    if (!code.match(re)) return null;
+    return exec(code.replace(re, (m, p, v, rest) => p + val + rest));
   }
 };
 
