@@ -131,6 +131,20 @@ pre.ex,.qcode{margin:0;padding:12px 16px;color:var(--cink);background:var(--code
 .errline{background:rgba(255,110,95,.2)}
 textarea#code{display:block;width:100%;min-height:220px;border:0;resize:vertical;background:var(--code);color:var(--cink);font:15.5px/1.65 var(--mono);padding:12px 16px}
 pre#out{margin:0;padding:12px 16px;min-height:110px;max-height:300px;overflow:auto;color:var(--cink);font:15px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre#out.wide,.exo pre.wide{white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.files{margin-top:12px;background:var(--code);border:1px solid var(--cline);border-radius:12px;overflow:hidden}
+.files .bar{font-family:var(--f);padding-block:6px}
+.up{display:inline-flex;align-items:center;cursor:pointer}
+.up[hidden]{display:none}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.up:focus-within{outline:2px solid var(--yel)}
+#flist{list-style:none;margin:0;padding:8px 16px 10px;font:14px/1.5 var(--mono);color:var(--cink)}
+#flist li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:3px 0}
+#flist a{color:#8ab8e6}
+#flist span{color:#7f93a8;font-size:13px}
+#flist em{font:normal 12px var(--f);color:#14202c;background:#a6e3a1;border-radius:999px;padding:1px 8px}
+#flist em.new{background:var(--yel)}
+#flist .dim{color:#7f93a8}
 #out .e{color:#ff9a8a}
 #out .dim{color:#7f93a8}
 .fb{display:none;margin-top:14px;border-radius:12px;padding:16px 18px}
@@ -153,7 +167,7 @@ footer p{margin:0;max-width:80ch}
 <header class="top band">
   <div class="in">
     <div class="brand"><span class="mark" aria-hidden="true">&gt;&gt;&gt;</span><h1>Python 手把手</h1></div>
-    <p class="sub">給完全沒學過程式的人。八堂入門課，一步一步寫，程式直接在你的瀏覽器裡執行，不用安裝任何東西。</p>
+    <p class="sub">給完全沒學過程式的人。前八課打好基礎，後五課學會用 Python 處理 Excel 報表。一步一步寫，程式直接在你的瀏覽器裡執行，不用安裝任何東西。</p>
     <nav class="tabs" id="tabs" aria-label="課程"></nav>
     <div class="prog"><div class="tr"><i id="pbar"></i></div><span id="ptxt">已完成 0 步</span></div>
   </div>
@@ -178,6 +192,10 @@ footer p{margin:0;max-width:80ch}
         <div class="bar"><label for="stdin">輸入資料：每一行代表一次 input() 的輸入</label></div>
         <textarea id="stdin" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
       </div>
+      <div class="files" id="files" hidden>
+        <div class="bar"><span>資料夾：程式可以讀寫的檔案（點檔名可以下載）</span><label class="ghost up" id="upwrap" hidden>上傳我的檔案<input type="file" id="upfile" multiple accept=".xlsx,.csv,.txt"></label></div>
+        <ul id="flist"></ul>
+      </div>
       <div class="out">
         <div class="bar"><span>執行結果</span><span id="status"></span></div>
         <pre id="out" aria-live="polite"><span class="dim">正在下載 Python（約 10 MB，只有第一次比較久）…</span></pre>
@@ -187,7 +205,7 @@ footer p{margin:0;max-width:80ch}
     </section>
   </div>
 </main>
-<footer class="band"><div class="in"><p>學習進度存在這台裝置的瀏覽器裡。程式由 Pyodide 在你的瀏覽器中執行，不會上傳到任何伺服器。</p></div></footer>
+<footer class="band"><div class="in"><p>學習進度存在這台裝置的瀏覽器裡。程式由 Pyodide 在你的瀏覽器中執行；你上傳的檔案也只留在這個分頁裡，不會傳到任何伺服器，關掉分頁就會消失。</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
@@ -200,6 +218,11 @@ footer p{margin:0;max-width:80ch}
 <script src="lessons/06-while.js"></script>
 <script src="lessons/07-list.js"></script>
 <script src="lessons/08-def.js"></script>
+<script src="lessons/09-dict.js"></script>
+<script src="lessons/10-str.js"></script>
+<script src="lessons/11-file.js"></script>
+<script src="lessons/12-pandas.js"></script>
+<script src="lessons/13-report.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

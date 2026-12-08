@@ -6,7 +6,7 @@ window.PY = (() => {
   const ex = (code, o = {}) => {
     const st = o.stdin ? ` data-stdin="${esc(JSON.stringify(o.stdin))}"` : '';
     const notes = o.notes ? `<ol class="walk">${o.notes.map(([c, t]) => `<li><code>${esc(c)}</code><span>${t}</span></li>`).join('')}</ol>` : '';
-    const out = o.out ? `<div class="exo"><span>執行結果</span><pre>${esc(o.out)}</pre></div>` : '';
+    const out = o.out ? `<div class="exo"><span>執行結果</span><pre${/pandas/.test(code) ? ' class="wide"' : ''}>${esc(o.out)}</pre></div>` : '';
     return `<figure class="exw"${st}><div class="exh"><span>${o.label || '範例'}</span><span class="exb"><button type="button" data-run>執行範例</button><button type="button" data-ex>放進編輯器</button></span></div><pre class="ex">${esc(code)}</pre>${out}</figure>${notes}`;
   };
   const pit = items => `<div class="pit"><h4>新手常犯的錯</h4><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
@@ -78,6 +78,27 @@ window.PY = (() => {
 
   const near = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 1e-9;
   const uses = (code, re) => re.test(code.replace(/#.*$/gm, '')); // 忽略註解
+  // pandas 表格（DataFrame）傳回來的樣子是 {__frame__, columns, rows}；col 拿出其中一欄
+  const isFrame = v => !!(v && v.__frame__);
+  const col = (v, name) => isFrame(v) && v.columns.includes(name) ? v.rows.map(r => r[v.columns.indexOf(name)]) : null;
+  // 產生資料檔的 setup 程式。files({檔名: 文字內容})；xlsx({檔名: {columns: [...], rows: [[...]]}})
+  const files = obj => `import os, json
+for _n, _t in json.loads(${JSON.stringify(JSON.stringify(obj))}).items():
+    if os.path.dirname(_n): os.makedirs(os.path.dirname(_n), exist_ok=True)
+    with open(_n, 'w', encoding='utf-8') as _f: _f.write(_t)
+`;
+  const xlsx = obj => `import os, json, pandas as pd
+for _n, _d in json.loads(${JSON.stringify(JSON.stringify(obj))}).items():
+    if os.path.dirname(_n): os.makedirs(os.path.dirname(_n), exist_ok=True)
+    pd.DataFrame(_d['rows'], columns=_d['columns']).to_excel(_n, index=False)
+`;
+  // 在背景換一組資料檔（setup）再執行一次，確認程式不是把答案寫死
+  async function alt(code, h, setup, exp, ctx = '換一組資料測試時，') {
+    const r = await h.run(code, { setup });
+    if (r.timeout) return `${ctx}程式跑太久被停止了。`;
+    if (r.err) return `${ctx}程式出錯了：${lastErr(r)}`;
+    return same(r, exp, ctx);
+  }
 
-  return { L: [], esc, ex, pit, tip, terms, table, lines, has, same, cases, io, after, near, uses, show, lastErr };
+  return { L: [], esc, ex, pit, tip, terms, table, lines, has, same, cases, io, after, near, uses, show, lastErr, isFrame, col, alt, files, xlsx };
 })();

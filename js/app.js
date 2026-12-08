@@ -75,7 +75,15 @@ function boot() {
       if (!everReady) outEl.innerHTML = '<span class="dim">Python 準備好了。按「執行」後，結果會出現在這裡。</span>';
       everReady = true;
       waiters.splice(0).forEach(f => f());
+      listFiles();
     } else if (m.type === 'fail') loadFail(m.msg);
+    else if (m.type === 'loading' && pending && m.id === pending.id) {
+      // 下載 pandas 的時間不算在 5 秒限制裡，但最多等 3 分鐘
+      clearTimeout(pending.t); pending.t = setTimeout(pending.kill, 180000);
+      status.textContent = '下載 pandas 中…'; if (!pending.quiet) outEl.innerHTML = `<span class="dim">${esc(m.text)}</span>`;
+    } else if (m.type === 'loaded' && pending && m.id === pending.id) {
+      clearTimeout(pending.t); pending.t = setTimeout(pending.kill, TIMEOUT); status.textContent = 'Python 3 已就緒';
+    }
     else if (pending && m.id === pending.id) { const p = pending; pending = null; clearTimeout(p.t); p.res(p.wrap(m)); }
   };
   worker.onerror = e => { e.preventDefault(); loadFail(e.message || '背景執行器發生錯誤'); };
@@ -85,27 +93,29 @@ function loadFail(msg) {
   outEl.innerHTML = '<span class="e">Python 載入失敗。請檢查網路後重新整理頁面；如果還是不行，請把下面的訊息提供給開發者：</span>\n<span class="dim">' + esc(msg) + '</span>';
 }
 const whenReady = () => ready ? Promise.resolve() : new Promise(r => waiters.push(r));
+// o.setup：執行前先跑的 Python，用來產生這一步的資料檔（預設用目前這一步的 setup）
 async function run(code, o = {}) {
   await whenReady();
   return new Promise(res => {
     const id = ++seq;
     const wrap = m => {
       const out = m.printed.split('\n'); if (out[out.length - 1] === '') out.pop();
-      return { out, shown: m.shown, err: m.err, vars: m.vars || {}, types: m.types || {}, probe: m.probe, used: m.used, truncated: m.truncated, code };
+      return { out, shown: m.shown, err: m.err, vars: m.vars || {}, types: m.types || {}, probe: m.probe, used: m.used, files: m.files || [], truncated: m.truncated, code };
     };
-    const t = setTimeout(() => {
+    const kill = () => {
       pending = null; worker.terminate(); boot();
-      res({ timeout: true, out: [], shown: '', err: null, vars: {}, types: {}, code });
-    }, TIMEOUT);
-    pending = { id, res, t, wrap };
-    worker.postMessage({ id, code, stdin: o.stdin || [], probe: o.probe || null });
+      res({ timeout: true, out: [], shown: '', err: null, vars: {}, types: {}, files: [], code });
+    };
+    pending = { id, res, t: setTimeout(kill, TIMEOUT), kill, wrap, quiet: o.quiet };
+    const setup = o.setup !== undefined ? o.setup : (step().setup || '');
+    worker.postMessage({ id, code, stdin: o.stdin || [], probe: o.probe || null, setup, uploads: step().upload ? uploads : [] });
   });
 }
 const helper = {
   run,
-  // 把每一行「name = 固定值」（字串、數字或一行的串列）都換成 val 再執行，確認程式真的用了變數
+  // 把每一行「name = 固定值」（字串、數字，或寫在同一行的串列、字典）都換成 val 再執行，確認程式真的用了變數
   runWith: (code, name, val, o) => {
-    const re = new RegExp('^(\\s*' + name + '\\s*=\\s*)("[^"\\n]*"|\'[^\'\\n]*\'|-?\\d+(?:\\.\\d+)?|\\[[^\\]\\n]*\\])(\\s*(?:#.*)?)$', 'gm');
+    const re = new RegExp('^(\\s*' + name + '\\s*=\\s*)("[^"\\n]*"|\'[^\'\\n]*\'|-?\\d+(?:\\.\\d+)?|\\[.*\\]|\\{.*\\})(\\s*(?:#.*)?)$', 'gm');
     if (!code.match(re)) return Promise.resolve(null);
     return run(code.replace(re, (m, p, v, rest) => p + val + rest), o);
   }
@@ -139,6 +149,13 @@ function explain(tb) {
   else if ((m = last.match(/invalid literal for int\(\) with base 10: (.+)$/))) zh = `int() 只能把「看起來像整數」的文字轉成數字，${m[1]} 不行。如果有小數點，請用 float()。`;
   else if (/could not convert string to float/.test(last)) zh = 'float() 只能轉換看起來像數字的文字。';
   else if (/EOFError/.test(last)) zh = '程式呼叫 input() 要讀取資料，但「輸入資料」框裡的資料已經用完了。請在輸入資料框多加一行（每一行代表一次輸入）。';
+  else if (/^PackageLoadError/.test(last)) zh = 'pandas 下載失敗，可能是網路不穩。請確認網路連線後再按一次「執行」。';
+  else if (/^SetupError/.test(last)) zh = '系統準備這一步的資料檔時出錯了，這不是你的程式的問題。請重新整理頁面再試一次。';
+  else if (/FileNotFoundError/.test(last)) zh = '找不到這個檔案。檢查檔名有沒有打錯（包括副檔名 .csv、.xlsx、.txt）、大小寫是否一樣，以及檔案是不是放在資料夾裡（例如 "報表/台北店.csv"）。可以看看「資料夾」裡實際有哪些檔案。';
+  else if (/UnicodeDecodeError/.test(last)) zh = '讀取檔案時文字編碼不對。中文檔案通常要加上 encoding="utf-8"；如果是舊版 Excel 存的 CSV，可以試試 encoding="big5"。';
+  else if (/truth value of a Series is ambiguous/.test(last)) zh = 'pandas 的多個條件不能用 and、or，要用 &（而且）和 |（或者），而且每個條件都要加上括號，例如 df[(df["金額"] > 100) & (df["分店"] == "台北")]。';
+  else if ((m = last.match(/^KeyError: (.+)$/))) zh = `找不到 ${m[1]}。如果是字典，代表字典裡沒有這個鍵（可以先用 in 檢查，或改用 get()）；如果是 pandas 表格，代表沒有這個欄位名稱，檢查是不是打錯字或多了空格，可以先 print(df.columns) 看看有哪些欄位。`;
+  else if ((m = last.match(/'(?!NoneType)(\w+)' object has no attribute '(\w+)'/))) zh = `${m[1]} 型別的資料沒有「${m[2]}」這個方法或屬性。檢查名稱有沒有打錯，以及這個變數是不是你以為的那種資料。`;
   else if (/list index out of range/.test(last)) zh = '索引超出範圍：串列沒有那麼多個元素。記得索引從 0 開始，有 3 個元素時最大的索引是 2。';
   else if ((m = last.match(/missing (\d+) required positional argument/))) zh = `呼叫函式時少給了 ${m[1]} 個參數。定義時括號裡有幾個參數，呼叫時就要給幾個資料。`;
   else if ((m = last.match(/takes (\d+) positional arguments? but (\d+) (?:were|was) given/))) zh = `這個函式只需要 ${m[1]} 個參數，呼叫時卻給了 ${m[2]} 個。`;
@@ -158,7 +175,7 @@ function explain(tb) {
 function quizHTML(q) {
   return `<div class="quiz"><h3>先想一想</h3><p>${q.q}</p>${q.code ? `<pre class="qcode">${esc(q.code)}</pre>` : ''}<div class="opts">${q.opts.map((o, i) => `<button type="button" class="opt" data-opt="${i}">${o}</button>`).join('')}</div><p class="qwhy" hidden></p></div>`;
 }
-function render() {
+function render(keepFiles) {
   const [li, si] = S.cur, les = L[li], st = step();
   $('#pbar').style.width = (doneCount() / TOTAL * 100) + '%';
   $('#ptxt').textContent = `已完成 ${doneCount()} / ${TOTAL} 步`;
@@ -181,6 +198,7 @@ function render() {
   inEl.value = S.inputs[key()] ?? (st.stdin || []).join('\n');
   syncInbox();
   if (everReady) outEl.innerHTML = '<span class="dim">按「執行」後，結果會出現在這裡。</span>';
+  if (!keepFiles) listFiles(); // 剛執行完的畫面要保留程式產生的檔案
 }
 function go(li, si) { S.cur = [li, si]; save(); render(); $('#lesson').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
@@ -197,6 +215,53 @@ function showHint() {
   }
 }
 
+// ---------- 資料夾：這一步的資料檔、上傳的檔案、程式產生的檔案 ----------
+let uploads = [], urls = [], relist = false;
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const MIME = { csv: 'text/csv', txt: 'text/plain', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+function showFiles(files, note) {
+  const st = step();
+  $('#files').hidden = !(st.setup || st.upload || files.length);
+  $('#upwrap').hidden = !st.upload;
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  if (note) { $('#flist').innerHTML = `<li class="dim">${note}</li>`; return; }
+  if (!files.length) { $('#flist').innerHTML = '<li class="dim">（資料夾是空的）</li>'; return; }
+  $('#flist').innerHTML = files.map(f => {
+    let a = esc(f.name);
+    if (f.data) {
+      const u = URL.createObjectURL(new Blob([f.data], { type: MIME[f.name.split('.').pop().toLowerCase()] || 'application/octet-stream' }));
+      urls.push(u);
+      a = `<a href="${u}" download="${esc(f.name.split('/').pop())}">${esc(f.name)}</a>`;
+    }
+    const tag = uploads.some(u => u.name === f.name) ? '<em>你上傳的</em>' : f.fresh ? '<em class="new">程式產生</em>' : '';
+    return `<li>${a}<span>${fmtSize(f.size)}</span>${tag}</li>`;
+  }).join('');
+}
+// 換到有資料檔的步驟時，先在背景準備一次資料夾，讓學生看到有哪些檔案
+async function listFiles() {
+  const st = step();
+  if (!(st.setup || st.upload)) return showFiles([]);
+  showFiles([], ready ? '準備資料中…' : 'Python 載入後會顯示這一步的資料檔。');
+  if (!ready) return;
+  if (busy) { relist = true; return; } // 正在執行別的程式，等它結束再列出
+  busy = true; setRun('準備資料中…', true);
+  try {
+    const r = await run('', { quiet: true });
+    if (step() === st) showFiles(r.files, r.err ? esc(explain(r.err).zh) : '');
+  } catch (e) {}
+  busy = false;
+  if (ready) setRun('▶ 執行', false);
+  if (relist) { relist = false; listFiles(); }
+}
+async function addUploads(list) {
+  for (const f of list) {
+    if (f.size > 5 * 1024 * 1024) { alert(`「${f.name}」超過 5 MB，請換一個比較小的檔案。`); continue; }
+    const data = new Uint8Array(await f.arrayBuffer());
+    uploads = uploads.filter(u => u.name !== f.name).concat({ name: f.name, data });
+  }
+  listFiles();
+}
+
 function showOut(r, label) {
   let h = label ? `<span class="dim">${label}</span>\n` : '';
   h += esc(r.shown || '');
@@ -205,6 +270,8 @@ function showOut(r, label) {
   else if (r.timeout) h += `<span class="e">程式執行超過 ${TIMEOUT / 1000} 秒，已經強制停止。</span>`;
   else if (!r.shown) h += '<span class="dim">（程式跑完了，但沒有印出任何東西）</span>';
   outEl.innerHTML = h;
+  outEl.classList.toggle('wide', /pandas/.test(r.code || ''));
+  if (!r.timeout) showFiles(r.files || []);
 }
 function say(cls, title, msg, extra = '') {
   fb.className = 'fb ' + cls;
@@ -220,6 +287,7 @@ async function guard(fn) {
   try { await fn(); } catch (e) { outEl.innerHTML = `<span class="e">${esc(e.message || e)}</span>`; }
   busy = false;
   if (ready) setRun('▶ 執行', false);
+  if (relist) { relist = false; listFiles(); }
 }
 
 const runIt = () => guard(async () => {
@@ -238,10 +306,10 @@ const runIt = () => guard(async () => {
   S.done[k] = 1; save();
   const [li, si] = S.cur;
   const nx = si + 1 < L[li].steps.length ? [li, si + 1] : (li + 1 < L.length ? [li + 1, 0] : null);
-  render(); setCode(code); showOut(r);
-  if (doneCount() === TOTAL) return say('ok', '恭喜！全部課程都完成了', '你已經學會 print、變數、型別與輸入、if 判斷、for 和 while 迴圈、串列、函式，這些是所有程式語言共通的基本功。接下來可以挑戰字典（dict）、讀寫檔案、使用模組，或是動手做一個自己的小專案。');
+  render(true); setCode(code); showOut(r);
+  if (doneCount() === TOTAL) return say('ok', '恭喜！全部課程都完成了', '你已經學會 Python 的基本功，也能用 pandas 讀取、整理、彙整 Excel 報表並存成新檔案。接下來最好的練習，就是挑一件工作上每個月都要重複做的報表，試著用 Python 自動完成它。');
   const lessonDone = si + 1 === L[li].steps.length;
-  say('ok', lessonDone ? `第 ${li + 1} 課完成！` : '答對了！', lessonDone && nx ? `接下來是第 ${nx[0] + 1} 課「${L[nx[0]].title}」。` : '做得好，繼續下一步。',
+  say('ok', lessonDone ? `第 ${li + 1} 課完成！` : '答對了！', lessonDone && nx ? `接下來是第 ${nx[0] + 1} 課「${L[nx[0]].title}」。` : nx ? '做得好，繼續下一步。' : `這是最後一步了。還有 ${TOTAL - doneCount()} 步沒完成，點上方的課程或步驟編號就能回去做。`,
     nx ? `<button class="next" type="button" data-go="${nx.join('-')}">${lessonDone ? '前往下一課' : '下一步'} →</button>` : '');
 });
 
@@ -278,6 +346,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'reset') { setCode(step().starter); inEl.value = (step().stdin || []).join('\n'); S.inputs[key()] = inEl.value; onEdit(); fb.className = 'fb'; }
   else if (t.id === 'run') runIt();
 });
+$('#upfile').addEventListener('change', e => { addUploads([...e.target.files]); e.target.value = ''; });
 
 load();
 if (!L[S.cur[0]] || !L[S.cur[0]].steps[S.cur[1]]) S.cur = [0, 0];
