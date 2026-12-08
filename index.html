@@ -14,51 +14,90 @@
    PICTURE the live editor and its output, the working thing itself, large on the right
    COLOUR white paper, Python-blue band, Python-yellow for the task and run button, dark console
    TYPE Noto Sans TC 900 titles + Noto Sans TC body, JetBrains Mono for code
-   LAYOUT laptop: blue header with lesson tabs, lesson 5fr | editor+output 6fr. phone: lesson, editor, output stacked */
+   LAYOUT laptop: blue header with lesson tabs, lesson 5fr | sticky editor+output 6fr. phone: lesson, editor, output stacked */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1620);--ink:light-dark(#14202c,#e6edf4);--muted:light-dark(#566879,#9aabbc);--line:light-dark(#dbe3ec,#243444);--blue:light-dark(#255a8c,#8ab8e6);--band:light-dark(#255a8c,#132a42);--yel:#ffd43b;--task:light-dark(#fff5c7,#2a2410);--soft:light-dark(#eef3f8,#18273a);--code:#15202b;--cink:#e6edf4;--cline:#26384a;--ok:light-dark(#e5f3ea,#12301f);--okink:light-dark(#17663a,#7ddba4);--no:light-dark(#fff0ed,#3a1a16);--noink:light-dark(#b0301f,#ff9a8a);--f:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.7 var(--f);overflow-x:clip}
+html{scroll-padding-top:16px}
+body{background:var(--bg);color:var(--ink);font:16px/1.75 var(--f);overflow-x:clip}
 .band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1240px;margin:0 auto}
 button{font-family:var(--f);cursor:pointer}
-button:focus-visible,.tab:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .top{background:var(--band);color:#fff;padding-bottom:20px}
 .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
 .mark{font:600 clamp(22px,3vw,30px)/1 var(--mono);color:var(--yel)}
 h1{font:900 clamp(30px,4.2vw,44px)/1.05 var(--f);letter-spacing:-.02em;margin:0}
 .sub{margin:8px 0 0;color:#d6e3f0;font-size:16px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.tab{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:transparent;color:#fff;padding:6px 16px;font:600 15px/1.2 var(--f);display:flex;gap:8px;align-items:center}
+.tab{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:transparent;color:#fff;padding:6px 14px;font:600 15px/1.2 var(--f);display:flex;gap:8px;align-items:center}
 .tab:hover{background:rgba(255,255,255,.1)}
+.tab.full small{color:var(--yel);opacity:1}
 .tab[aria-current=true]{background:var(--yel);color:#14202c;border-color:var(--yel)}
+.tab[aria-current=true] small{color:#14202c}
 .tab small{font-weight:400;opacity:.8;font-size:13px}
 .prog{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:14px;color:#d6e3f0}
 .prog .tr{flex:1;height:8px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}
 .prog .tr i{display:block;height:100%;width:0;background:var(--yel);transition:width .5s ease}
 .prog span{white-space:nowrap}
 .grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(min-width:861px){.work{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;color:var(--muted);font-size:14px}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px;color:var(--muted);font-size:14px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
 .st{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--muted);font:700 16px var(--f)}
 .st[aria-current=true]{border-color:var(--blue);color:var(--blue)}
 .st.done{background:var(--blue);border-color:var(--blue);color:var(--bg)}
 .st.done[aria-current=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--blue)}
-h2{font:900 clamp(26px,3vw,34px)/1.15 var(--f);letter-spacing:-.01em;margin:6px 0 12px;text-wrap:balance}
-.body p,.body ul{margin:0 0 12px;max-width:62ch}
+h2{font:900 clamp(26px,3vw,34px)/1.15 var(--f);letter-spacing:-.01em;margin:6px 0 14px;text-wrap:balance}
+.body h3,.quiz h3{font:700 19px/1.4 var(--f);margin:26px 0 8px}
+.body p,.body ul{margin:0 0 12px;max-width:64ch}
 .body li{margin-bottom:4px}
 code{font:.92em var(--mono);background:var(--soft);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
-.exw{background:var(--code);border-radius:10px;overflow:hidden;margin:0 0 14px}
-.exh{display:flex;justify-content:space-between;align-items:center;padding-left:14px;font-size:13px;color:#9fb3c8;border-bottom:1px solid var(--cline)}
-.exh button{min-height:40px;border:0;background:transparent;color:var(--yel);font-size:14px;font-weight:600;padding:0 14px}
+.exw{background:var(--code);border-radius:10px;overflow:hidden;margin:4px 0 12px}
+.exh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-left:14px;font-size:13px;color:#9fb3c8;border-bottom:1px solid var(--cline)}
+.exb{display:flex}
+.exh button{min-height:40px;border:0;background:transparent;color:var(--yel);font-size:14px;font-weight:600;padding:0 12px}
 .exh button:hover{text-decoration:underline}
-pre.ex{margin:0;padding:12px 16px;color:var(--cink);font:14.5px/1.65 var(--mono);overflow-x:auto}
-table.ops{border-collapse:collapse;margin:0 0 14px;font-size:15px}
-.ops td{padding:5px 18px 5px 0;border-bottom:1px solid var(--line)}
-.ops td:first-child{font-family:var(--mono);font-weight:600;color:var(--blue)}
-.task{background:var(--task);border-radius:12px;padding:16px 18px;margin-top:18px}
+pre.ex,.qcode{margin:0;padding:12px 16px;color:var(--cink);background:var(--code);font:14.5px/1.65 var(--mono);overflow-x:auto}
+.qcode{border-radius:10px;margin:0 0 12px}
+.exo{border-top:1px dashed var(--cline);padding:8px 16px 10px}
+.exo span{font-size:12px;color:#9fb3c8}
+.exo pre{margin:2px 0 0;color:#c9d6e3;font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.walk{list-style:none;margin:0 0 16px;padding:0}
+.walk li{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:2px 14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.65}
+.walk li code{max-width:22ch;white-space:pre-wrap;align-self:start}
+@media(max-width:520px){.walk li{grid-template-columns:minmax(0,1fr)}.walk li code{max-width:none}}
+.pit,.tip,.terms{border-radius:12px;padding:14px 18px;margin:18px 0}
+.pit{background:var(--no)}
+.pit h4{color:var(--noink)}
+.tip{background:var(--soft)}
+.terms{border:1px solid var(--line)}
+.pit h4,.tip h4,.terms h4{margin:0 0 6px;font-size:16px}
+.pit ul{margin:0;padding-left:20px}
+.pit li{margin-bottom:6px}
+.tip p{margin:0}
+.terms dl{margin:0;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 16px}
+.terms dt{font-weight:700;color:var(--blue)}
+.terms dd{margin:0}
+.scroll{overflow-x:auto;margin:4px 0 14px}
+.tbl{border-collapse:collapse;font-size:15px;min-width:100%}
+.tbl th{text-align:left;font-weight:700;padding:6px 14px 6px 0;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:6px 14px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.quiz{border:2px solid var(--line);border-radius:12px;padding:4px 18px 16px;margin:22px 0 0}
+.quiz>p{margin:0 0 10px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{min-height:44px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok);border-color:var(--okink)}
+.opt.wrong{background:var(--no);border-color:var(--noink)}
+.qwhy{margin:10px 0 0;font-weight:600}
+.qwhy.right{color:var(--okink)}
+.qwhy.wrong{color:var(--noink)}
+.task{background:var(--task);border-radius:12px;padding:16px 18px;margin-top:22px}
 .task h3,.fb h3{margin:0 0 4px;font-size:17px}
 .task p{margin:0}
 .hints{margin-top:14px}
@@ -66,17 +105,19 @@ table.ops{border-collapse:collapse;margin:0 0 14px;font-size:15px}
 .hint b{color:var(--blue)}
 .link{min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--blue);border-radius:8px;padding:0 16px;font-size:15px;font-weight:600}
 .link:hover{border-color:var(--blue)}
-.ed,.out{background:var(--code);border:1px solid var(--cline);border-radius:12px;overflow:hidden}
-.out{margin-top:12px}
+.ed,.out,.inbox{background:var(--code);border:1px solid var(--cline);border-radius:12px;overflow:hidden}
+.out,.inbox{margin-top:12px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 16px;color:#9fb3c8;font:13px var(--mono);border-bottom:1px solid var(--cline)}
 .bar>div{display:flex;gap:6px}
+.inbox .bar{font-family:var(--f);padding-block:8px}
+.inbox textarea{display:block;width:100%;min-height:72px;border:0;resize:vertical;background:var(--code);color:var(--cink);font:15px/1.6 var(--mono);padding:10px 16px}
 .run{min-height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--yel);color:#14202c;font:700 16px var(--f)}
 .run:hover:not(:disabled){filter:brightness(1.06)}
 .run:disabled{opacity:.6;cursor:wait}
 .ghost{min-height:44px;padding:0 14px;border:1px solid #33475c;border-radius:8px;background:transparent;color:#c9d6e3;font:600 15px var(--f)}
 .ghost:hover{border-color:#6a829b}
 .CodeMirror{height:auto;background:var(--code);color:var(--cink);font:15.5px/1.65 var(--mono)}
-.CodeMirror-scroll{min-height:250px}
+.CodeMirror-scroll{min-height:220px}
 .CodeMirror-gutters{background:var(--code);border:0}
 .CodeMirror-linenumber{color:#5b6f84;padding-right:10px}
 .CodeMirror-cursor{border-left:2px solid var(--yel)}
@@ -86,10 +127,10 @@ table.ops{border-collapse:collapse;margin:0 0 14px;font-size:15px}
 .cm-s-default .cm-number{color:#f5a76b}
 .cm-s-default .cm-comment{color:#7f93a8;font-style:italic}
 .cm-s-default .cm-builtin,.cm-s-default .cm-def{color:#8ab8e6}
-.cm-s-default .cm-variable,.cm-s-default .cm-operator,.cm-s-default .cm-punctuation{color:var(--cink)}
+.cm-s-default .cm-variable,.cm-s-default .cm-operator,.cm-s-default .cm-punctuation,.cm-s-default .cm-property{color:var(--cink)}
 .errline{background:rgba(255,110,95,.2)}
-textarea#code{display:block;width:100%;min-height:250px;border:0;resize:vertical;background:var(--code);color:var(--cink);font:15.5px/1.65 var(--mono);padding:12px 16px}
-pre#out{margin:0;padding:12px 16px;min-height:120px;max-height:320px;overflow:auto;color:var(--cink);font:15px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+textarea#code{display:block;width:100%;min-height:220px;border:0;resize:vertical;background:var(--code);color:var(--cink);font:15.5px/1.65 var(--mono);padding:12px 16px}
+pre#out{margin:0;padding:12px 16px;min-height:110px;max-height:300px;overflow:auto;color:var(--cink);font:15px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #out .e{color:#ff9a8a}
 #out .dim{color:#7f93a8}
 .fb{display:none;margin-top:14px;border-radius:12px;padding:16px 18px}
@@ -97,13 +138,14 @@ pre#out{margin:0;padding:12px 16px;min-height:120px;max-height:320px;overflow:au
 .fb.ok h3{color:var(--okink)}
 .fb.no{display:block;background:var(--no)}
 .fb.no h3{color:var(--noink)}
+.fb.info{display:block;background:var(--soft)}
 .fb p{margin:0 0 6px}
 .fb .why{font-size:14px;color:var(--muted);font-family:var(--mono);overflow-wrap:anywhere}
 .next{margin-top:10px;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--blue);color:var(--bg);font:700 16px var(--f)}
-.kbd{color:var(--muted);font-size:14px;margin-top:8px}
+.kbd{color:var(--muted);font-size:14px;margin:8px 0 0}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer p{margin:0;max-width:80ch}
-@media(max-width:600px){.bar{padding-left:12px}.run{padding:0 16px}.CodeMirror-scroll,textarea#code{min-height:200px}}
+@media(max-width:600px){.bar{padding-left:12px}.run{padding:0 16px}.CodeMirror-scroll,textarea#code{min-height:180px}.terms dl{grid-template-columns:minmax(0,1fr)}.terms dd{margin-bottom:6px}}
 @media(prefers-reduced-motion:reduce){.prog .tr i{transition:none}}
 </style>
 </head>
@@ -111,401 +153,53 @@ footer p{margin:0;max-width:80ch}
 <header class="top band">
   <div class="in">
     <div class="brand"><span class="mark" aria-hidden="true">&gt;&gt;&gt;</span><h1>Python 手把手</h1></div>
-    <p class="sub">三堂入門課，一步一步寫。程式直接在你的瀏覽器裡執行，不用安裝任何東西。</p>
+    <p class="sub">給完全沒學過程式的人。八堂入門課，一步一步寫，程式直接在你的瀏覽器裡執行，不用安裝任何東西。</p>
     <nav class="tabs" id="tabs" aria-label="課程"></nav>
-    <div class="prog"><div class="tr"><i id="pbar"></i></div><span id="ptxt">已完成 0 / 12 步</span></div>
+    <div class="prog"><div class="tr"><i id="pbar"></i></div><span id="ptxt">已完成 0 步</span></div>
   </div>
 </header>
 <main class="band">
   <div class="grid">
-    <section aria-labelledby="stitle">
+    <section id="lesson" aria-labelledby="stitle">
       <div class="steps" id="steps"></div>
       <h2 id="stitle">載入中</h2>
       <div class="body" id="body"></div>
+      <div id="quiz"></div>
       <div class="task"><h3>你的任務</h3><p id="task"></p></div>
       <div class="hints" id="hints"></div>
       <button class="link" id="hintBtn" type="button">給我一點提示</button>
     </section>
-    <section aria-label="程式編輯器">
+    <section class="work" aria-label="程式編輯器">
       <div class="ed">
         <div class="bar"><span>main.py</span><div><button class="ghost" id="reset" type="button">重設</button><button class="run" id="run" type="button" disabled>Python 載入中…</button></div></div>
         <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python 程式碼"></textarea>
       </div>
-      <p class="kbd">按 Ctrl＋Enter（Mac 用 ⌘＋Enter）也能執行。按 Tab 會縮排 4 格。</p>
+      <div class="inbox" id="inbox" hidden>
+        <div class="bar"><label for="stdin">輸入資料：每一行代表一次 input() 的輸入</label></div>
+        <textarea id="stdin" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      </div>
       <div class="out">
         <div class="bar"><span>執行結果</span><span id="status"></span></div>
         <pre id="out" aria-live="polite"><span class="dim">正在下載 Python（約 10 MB，只有第一次比較久）…</span></pre>
       </div>
       <div class="fb" id="fb" aria-live="polite"></div>
+      <p class="kbd">Ctrl＋Enter（Mac 用 ⌘＋Enter）也能執行；Tab 縮排 4 格。程式超過 5 秒會自動停止。</p>
     </section>
   </div>
 </main>
-<footer class="band"><div class="in"><p>這是原型版：學習進度只存在這台裝置的瀏覽器裡。程式由 Pyodide 在你的瀏覽器中執行，不會上傳到任何伺服器。</p></div></footer>
+<footer class="band"><div class="in"><p>學習進度存在這台裝置的瀏覽器裡。程式由 Pyodide 在你的瀏覽器中執行，不會上傳到任何伺服器。</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
-<script>
-{
-const ex = (code, label = '範例') => `<div class="exw"><div class="exh"><span>${label}</span><button type="button" data-ex>放進編輯器試跑</button></div><pre class="ex">${code}</pre></div>`;
-const lines = r => r.out.filter(x => x.trim() !== '');
-const has = (r, s) => r.out.some(x => x.trim() === s);
-
-async function cases(code, h, name, list) {
-  for (const [v, exp] of list) {
-    const r = await h.runWith(code, name, v);
-    if (!r) return `請保留「${name} = …」這一行，系統會換不同的值來測試你的程式。`;
-    if (r.err) return `把 ${name} 換成 ${v} 測試時，程式出錯了。`;
-    const got = lines(r);
-    if (got.join('\n') !== exp.join('\n')) return `當 ${name} = ${v} 時，應該印出「${exp.join('、') || '（什麼都不印）'}」，但你的程式印出「${got.join('、') || '（什麼都沒有）'}」。`;
-  }
-  return true;
-}
-
-const L = [
-{ title: 'print：讓電腦說話', short: 'print', steps: [
-  { title: '你的第一行程式',
-    body: `<p>程式就是寫給電腦的指令。Python 最常用的第一個指令是 <code>print()</code>，它會把括號裡的東西「印」到畫面上。</p>${ex('print("Hello, World!")')}<p>文字要用雙引號 <code>" "</code> 包起來，Python 才知道那是一段文字，這種資料叫做<b>字串</b>。</p>`,
-    task: '右邊的編輯器已經幫你寫好了。按下黃色的 <b>執行</b> 按鈕，看看下方出現什麼。',
-    starter: 'print("Hello, World!")\n',
-    hints: ['按右上角的「執行」就好。', '如果不小心改到了，按「重設」可以回到原本的程式。'],
-    sol: 'print("Hello, World!")\n',
-    check: r => has(r, 'Hello, World!') || (r.out.some(x => /hello/i.test(x)) ? '很接近了！大小寫、逗號和驚嘆號都要和範例一模一樣：Hello, World!' : '沒有看到 Hello, World!，按「重設」再試一次。') },
-  { title: '印出你自己的話',
-    body: `<p>引號裡可以放任何文字，中文也可以。每一個 <code>print()</code> 會印成獨立的一行。</p>${ex('print("今天天氣很好")\nprint("我想學 Python")')}<p>要特別注意：括號和引號都要用<b>半形</b>（英文輸入法）。用中文輸入法打出來的 （）和「」，Python 看不懂。</p>`,
-    task: '印出一行自我介紹：開頭是「我是」，後面接你的名字，例如 <code>我是小明</code>。',
-    starter: '# 以 # 開頭的是「註解」，Python 會跳過它\n# 在下面寫一行 print，印出：我是＋你的名字\n',
-    hints: ['格式是 <code>print("……")</code>，把文字放在引號裡。', '注意括號和引號要用半形：<code>( )</code> 和 <code>" "</code>。'],
-    sol: 'print("我是小明")\n',
-    check: r => r.out.some(x => /^我是.+/.test(x.trim())) || (r.out.length ? '有印出東西了，但開頭要是「我是」，後面再接你的名字。' : '還沒有印出任何東西，記得使用 print()。') },
-  { title: '讓 Python 幫你算數學',
-    body: `<p>不加引號的數字，Python 會把它當成數字來計算。</p>${ex('print(3 + 5)\nprint(10 - 4)\nprint(6 * 7)\nprint(20 / 4)')}<p>乘法用 <code>*</code>，除法用 <code>/</code>。除法的結果會帶小數點，例如 <code>5.0</code>。也可以連續乘好幾個數字。</p>`,
-    task: '一年有幾秒？用 <code>print()</code> 讓 Python 算出 365 天 × 24 小時 × 60 分 × 60 秒。',
-    starter: '# 一年有幾秒？\n',
-    hints: ['把算式直接放進 print 的括號裡，不要加引號。', '<code>print(365 * 24 * …)</code>，把剩下的補完。'],
-    sol: 'print(365 * 24 * 60 * 60)\n',
-    check: r => {
-      if (!has(r, '31536000')) return r.out.some(x => x.includes('*')) ? '印出來的是算式本身，表示你加了引號。把引號拿掉，Python 才會計算。' : '答案應該是 31536000，再檢查一下算式。';
-      return /\*/.test(r.code) || '數字對了！不過這一步要練習讓 Python 幫你算，請用 * 寫出算式。';
-    } },
-  { title: '有引號和沒引號的差別',
-    body: `${ex('print("1 + 1")\nprint(1 + 1)')}<p>第一行印出 <code>1 + 1</code>：有引號，Python 把它當成文字照抄。第二行印出 <code>2</code>：沒有引號，Python 把它當成算式算出答案。</p><p>這是新手最常搞混的地方：<b>引號裡是文字，引號外是指令或數字。</b></p>`,
-    task: '寫兩行程式：第一行印出文字 <code>12 * 3</code>，第二行印出 12 乘以 3 的計算結果。',
-    starter: '# 第一行：印出文字 12 * 3\n# 第二行：印出 12 * 3 的答案\n',
-    hints: ['第一行要加引號，第二行不加。', '第一行是 <code>print("12 * 3")</code>。'],
-    sol: 'print("12 * 3")\nprint(12 * 3)\n',
-    check: r => {
-      const o = lines(r);
-      if (o[0] !== '12 * 3') return '第一行應該原封不動印出「12 * 3」，記得加上引號，空格也要一樣。';
-      if (o[1] !== '36') return '第二行應該印出計算結果 36，這次不要加引號。';
-      return /print\(\s*12\s*\*\s*3\s*\)/.test(r.code) || '第二行請寫成算式 12 * 3，讓 Python 去算。';
-    } }
-]},
-{ title: '變數：幫資料取名字', short: '變數', steps: [
-  { title: '建立變數',
-    body: `<p><b>變數</b>就像貼了名字標籤的盒子，可以把資料存進去，之後用名字拿出來用。</p>${ex('name = "小明"\nprint(name)')}<p>程式裡的 <code>=</code> 不是「等於」，而是<b>把右邊的值存進左邊的名字</b>。注意 <code>print(name)</code> 沒有引號，Python 才會去打開 name 這個盒子；如果寫成 <code>print("name")</code>，印出來的就只是 name 這四個字母。</p>`,
-    task: '建立一個變數 <code>age</code>，存入你的年齡（數字不加引號），再用 <code>print()</code> 印出來。',
-    starter: '# 建立 age 變數，再把它印出來\n',
-    hints: ['第一行：<code>age = 16</code>（換成你的年齡）。', '第二行：<code>print(age)</code>，括號裡不要加引號。'],
-    sol: 'age = 16\nprint(age)\n',
-    check: r => {
-      const a = r.vars.age;
-      if (a === undefined) return '找不到 age 變數。請確認有寫 age = 數字，名字要全部小寫。';
-      if (typeof a === 'string') return 'age 現在存的是文字（字串）。數字不用加引號，寫成 age = 16 就好。';
-      if (typeof a !== 'number') return 'age 裡應該存一個數字。';
-      return has(r, String(a)) || '變數建好了！記得用 print(age) 把它印出來。';
-    } },
-  { title: '用變數來計算',
-    body: `${ex('price = 45\ncount = 3\ntotal = price * count\nprint(total)')}<p>變數可以拿來計算，算出來的結果也能再存進另一個變數。好處是：價格改了，只要改 <code>price</code> 那一行，其他地方都不用動。</p>`,
-    task: '一杯珍珠奶茶 55 元，你要買 4 杯。用 <code>price</code> 和 <code>count</code> 算出總金額，存進 <code>total</code>，再印出 <code>total</code>。',
-    starter: 'price = 55\ncount = 4\n# 算出 total，再印出來\n',
-    hints: ['總金額是單價乘以杯數：<code>total = price * count</code>。', '最後一行是 <code>print(total)</code>。'],
-    sol: 'price = 55\ncount = 4\ntotal = price * count\nprint(total)\n',
-    check: r => {
-      if (r.vars.total === undefined) return '找不到 total 變數，請寫 total = …';
-      if (r.vars.total !== 220) return `total 現在是 ${r.vars.total}，應該是 55 × 4 = 220。`;
-      if (!/total\s*=.*(price.*count|count.*price)/.test(r.code)) return '答案對了！不過請用 price 和 count 這兩個變數來算，不要直接寫 220。';
-      return has(r, '220') || '算好了，記得 print(total)。';
-    } },
-  { title: '把文字和變數組在一起',
-    body: `<p>想把變數放進句子裡，直覺可能會這樣寫，試跑看看：</p>${ex('name = "小美"\nage = 16\nprint(name + "今年" + age + "歲")')}<p>會出現 <code>TypeError</code>：文字和數字不能直接用 <code>+</code> 接起來。最好用的解法是 <b>f-string</b>：在引號前加一個 <code>f</code>，把變數放進大括號 <code>{ }</code> 裡。</p>${ex('print(f"我叫{name}，今年 {age} 歲")', '改用 f-string')}`,
-    task: '用 f-string 印出 <code>小美的蛋糕要插 16 根蠟燭</code>。名字和數字都要用變數，不要直接寫死。',
-    starter: 'name = "小美"\nage = 16\n# 用 f-string 印出：小美的蛋糕要插 16 根蠟燭\n',
-    hints: ['開頭是 <code>print(f"</code>，引號前面那個 f 很重要。', '<code>{name}</code> 會被換成小美，<code>{age}</code> 會被換成 16。'],
-    sol: 'name = "小美"\nage = 16\nprint(f"{name}的蛋糕要插 {age} 根蠟燭")\n',
-    check: async (r, h) => {
-      if (!has(r, '小美的蛋糕要插 16 根蠟燭')) return '印出的句子要和「小美的蛋糕要插 16 根蠟燭」一模一樣，16 前後各有一個空格。';
-      if (!/f["']/.test(r.code)) return '句子對了！這一步請練習用 f-string，在引號前加上 f。';
-      const r2 = await h.runWith(r.code, 'name', '"阿明"');
-      if (!r2) return '請保留 name = "小美" 這一行，系統會換一個名字來測試。';
-      if (r2.out.some(x => x.includes('阿明'))) return true;
-      return `系統把 name 換成「阿明」測試時，你的程式印出「${lines(r2).join('、')}」。名字沒有跟著變，代表句子裡的「小美」是直接寫死的，請改用 {name}。`;
-    } },
-  { title: '更新變數的值',
-    body: `${ex('score = 60\nscore = score + 10\nprint(score)')}<p>第二行的意思是：先算右邊（原本的 60 加 10），再把結果存回 <code>score</code>，所以會印出 70。這種寫法太常用，因此有簡寫：</p>${ex('score += 10', '簡寫')}`,
-    task: '存款 <code>money</code> 一開始是 1000 元，每個月存 500 元。用 <code>+=</code> 或 <code>money = money + …</code> 算出 3 個月後的金額。',
-    starter: 'money = 1000\n# 存 3 個月，每個月 500\n\nprint(money)\n',
-    hints: ['可以寫三行 <code>money += 500</code>。', '也可以一行搞定：<code>money += 500 * 3</code>。'],
-    sol: 'money = 1000\nmoney += 500\nmoney += 500\nmoney += 500\nprint(money)\n',
-    check: r => {
-      if (r.vars.money !== 2500) return `money 現在是 ${r.vars.money}，存 3 個月應該是 2500。`;
-      return /money\s*(\+=|=\s*money)/.test(r.code) || '數字對了！不過請用 += 或 money = money + … 來更新，不要直接寫 2500。';
-    } }
-]},
-{ title: 'if：讓程式做決定', short: 'if 判斷', steps: [
-  { title: '比較：對還是錯',
-    body: `<p>程式要做決定前，得先會「比較」。比較的結果只有兩種：<code>True</code>（對）或 <code>False</code>（錯）。</p>${ex('print(5 > 3)\nprint(2 == 3)')}<table class="ops"><tr><td>&gt;</td><td>大於</td><td>&lt;</td><td>小於</td></tr><tr><td>&gt;=</td><td>大於或等於</td><td>&lt;=</td><td>小於或等於</td></tr><tr><td>==</td><td>等於</td><td>!=</td><td>不等於</td></tr></table><p>判斷「是否相等」要用<b>兩個</b>等號 <code>==</code>；一個 <code>=</code> 是存進變數。</p>`,
-    task: '印出兩行：第一行比較 18 是否「大於或等於」18，第二行比較 7 是否「等於」8。',
-    starter: '',
-    hints: ['大於或等於是 <code>&gt;=</code>，等於是 <code>==</code>。', '第一行是 <code>print(18 &gt;= 18)</code>。'],
-    sol: 'print(18 >= 18)\nprint(7 == 8)\n',
-    check: r => {
-      const o = lines(r);
-      if (o[0] !== 'True' || o[1] !== 'False') return '應該印出兩行：True 和 False。';
-      return (/>=/.test(r.code) && /==/.test(r.code)) || '答案對了！請用 >= 和 == 寫出比較，而不是直接印 True、False。';
-    } },
-  { title: 'if：如果……就……',
-    body: `${ex('temperature = 30\nif temperature > 28:\n    print("好熱，開冷氣")\nprint("今天也要加油")')}<ul><li><code>if</code> 後面接條件，最後一定要有冒號 <code>:</code></li><li>條件成立時要做的事，要往右<b>縮排</b> 4 格（按 Tab）。</li><li>沒有縮排的最後一行不屬於 if，不管條件如何都會執行。</li></ul><p>把範例的 temperature 改成 20 再執行，第一句就不見了。</p>`,
-    task: '成績 <code>score</code> 大於或等於 60 時，印出 <code>及格</code>。系統會換幾個不同的分數來測試你的程式。',
-    starter: 'score = 75\n# 如果 score 大於或等於 60，印出「及格」\n',
-    hints: ['第一行：<code>if score &gt;= 60:</code>，別忘了冒號。', '下一行先按 Tab 縮排，再寫 <code>print("及格")</code>。'],
-    sol: 'score = 75\nif score >= 60:\n    print("及格")\n',
-    check: (r, h) => cases(r.code, h, 'score', [['75', ['及格']], ['60', ['及格']], ['40', []]]) },
-  { title: 'else：否則……',
-    body: `${ex('money = 30\nif money >= 55:\n    print("買一杯珍奶")\nelse:\n    print("錢不夠，喝水就好")')}<p><code>else</code> 是「條件不成立時」要做的事。它要和 <code>if</code> 對齊（不縮排），後面同樣要加冒號，底下的程式也要縮排。</p>`,
-    task: '年滿 18 歲可以考駕照。<code>age</code> 大於或等於 18 時印出 <code>可以考駕照</code>，否則印出 <code>還要再等等</code>。',
-    starter: 'age = 15\n',
-    hints: ['結構是 <code>if 條件:</code> → 縮排的 print → <code>else:</code> → 縮排的 print。', '條件寫成 <code>age &gt;= 18</code>。'],
-    sol: 'age = 15\nif age >= 18:\n    print("可以考駕照")\nelse:\n    print("還要再等等")\n',
-    check: (r, h) => cases(r.code, h, 'age', [['15', ['還要再等等']], ['18', ['可以考駕照']], ['30', ['可以考駕照']]]) },
-  { title: 'elif：好幾種情況',
-    body: `${ex('hour = 14\nif hour &lt; 12:\n    print("早安")\nelif hour &lt; 18:\n    print("午安")\nelse:\n    print("晚安")')}<p><code>elif</code> 是 else if 的縮寫。Python 會<b>由上往下</b>檢查，遇到第一個成立的條件就執行它，後面的全部跳過。所以 hour = 14 只會印出「午安」。</p>`,
-    task: '把分數換成等第：90 分以上印 <code>A</code>，80 以上印 <code>B</code>，60 以上印 <code>C</code>，其他印 <code>D</code>。',
-    starter: 'score = 85\n',
-    hints: ['從最高的條件開始寫：<code>if score &gt;= 90:</code>', '接著 <code>elif score &gt;= 80:</code>、<code>elif score &gt;= 60:</code>，最後用 <code>else:</code>。'],
-    sol: 'score = 85\nif score >= 90:\n    print("A")\nelif score >= 80:\n    print("B")\nelif score >= 60:\n    print("C")\nelse:\n    print("D")\n',
-    check: (r, h) => cases(r.code, h, 'score', [['95', ['A']], ['85', ['B']], ['80', ['B']], ['72', ['C']], ['60', ['C']], ['30', ['D']]]) }
-]}
-];
-const TOTAL = L.reduce((n, l) => n + l.steps.length, 0);
-
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let S = { done: {}, drafts: {}, cur: [0, 0] };
-const save = () => { try { localStorage.setItem('pyhand-v1', JSON.stringify(S)); } catch (e) {} };
-const key = () => S.cur.join('-');
-const step = () => L[S.cur[0]].steps[S.cur[1]];
-let cm = null, py = null, busy = false, hintN = 0, errLine = null;
-const ta = $('#code'), runBtn = $('#run'), outEl = $('#out'), fb = $('#fb');
-
-const getCode = () => cm ? cm.getValue() : ta.value;
-const setCode = v => { if (cm) { cm.setValue(v); cm.clearHistory(); } else ta.value = v; };
-const saveDraft = () => { S.drafts[key()] = getCode(); save(); };
-function clearErr() { if (cm && errLine !== null) { cm.removeLineClass(errLine, 'background', 'errline'); errLine = null; } }
-
-function mkEditor() {
-  if (window.CodeMirror) {
-    cm = CodeMirror.fromTextArea(ta, { mode: 'python', lineNumbers: true, indentUnit: 4, tabSize: 4, lineWrapping: true, viewportMargin: Infinity,
-      extraKeys: { Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    '), 'Shift-Tab': c => c.indentSelection('subtract'), 'Ctrl-Enter': () => runIt(), 'Cmd-Enter': () => runIt() } });
-    cm.on('change', () => { clearErr(); saveDraft(); });
-  } else {
-    ta.addEventListener('keydown', e => {
-      if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); saveDraft(); }
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runIt(); }
-    });
-    ta.addEventListener('input', saveDraft);
-  }
-}
-
-function render() {
-  const [li, si] = S.cur, les = L[li], st = step();
-  const n = Object.keys(S.done).length;
-  $('#pbar').style.width = (n / TOTAL * 100) + '%';
-  $('#ptxt').textContent = `已完成 ${n} / ${TOTAL} 步`;
-  $('#tabs').innerHTML = L.map((l, i) => {
-    const d = l.steps.filter((_, j) => S.done[i + '-' + j]).length;
-    return `<button class="tab" type="button" data-l="${i}" aria-current="${i === li}">第 ${i + 1} 課 ${l.short}<small>${d}/${l.steps.length}</small></button>`;
-  }).join('');
-  $('#steps').innerHTML = `<span>第 ${li + 1} 課・${les.title}</span>` + les.steps.map((s, j) =>
-    `<button class="st${S.done[li + '-' + j] ? ' done' : ''}" type="button" data-s="${j}" aria-current="${j === si}" aria-label="第 ${j + 1} 步：${s.title}${S.done[li + '-' + j] ? '（已完成）' : ''}" title="${s.title}">${j + 1}</button>`).join('');
-  $('#stitle').textContent = st.title;
-  $('#body').innerHTML = st.body;
-  $('#task').innerHTML = st.task;
-  hintN = 0; $('#hints').innerHTML = ''; $('#hintBtn').hidden = false; $('#hintBtn').textContent = '給我一點提示';
-  fb.className = 'fb'; fb.innerHTML = '';
-  clearErr();
-  setCode(S.drafts[key()] ?? st.starter);
-  if (py) outEl.innerHTML = '<span class="dim">按「執行」後，結果會出現在這裡。</span>';
-}
-
-function go(li, si) { S.cur = [li, si]; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-
-function showHint() {
-  const st = step(), box = $('#hints');
-  if (hintN < st.hints.length) {
-    box.insertAdjacentHTML('beforeend', `<div class="hint"><b>提示 ${hintN + 1}</b>　${st.hints[hintN]}</div>`);
-    hintN++;
-    $('#hintBtn').textContent = hintN < st.hints.length ? '再給一個提示' : '看參考答案';
-  } else {
-    box.insertAdjacentHTML('beforeend', ex(esc(st.sol.trimEnd()), '參考答案'));
-    $('#hintBtn').hidden = true;
-  }
-}
-
-async function exec(code) {
-  const out = []; let err = null; const vars = {};
-  py.setStdout({ batched: s => out.push(s) });
-  py.setStderr({ batched: s => out.push(s) });
-  const ns = py.globals.get('dict')();
-  try { await py.runPythonAsync(code, { globals: ns }); } catch (e) { err = String(e && e.message || e); }
-  try {
-    const kp = ns.keys(); const ks = [...kp]; kp.destroy();
-    for (const k of ks) {
-      if (k.startsWith('__')) continue;
-      let v = ns.get(k);
-      if (v && typeof v === 'object' && v.toJs) { try { const j = v.toJs(); v.destroy(); v = j; } catch (e) { v = undefined; } }
-      vars[k] = v;
-    }
-  } catch (e) {}
-  ns.destroy();
-  return { out, err, vars, code };
-}
-
-const helper = {
-  // 把每一行「name = 固定值」（字串或數字）都換成 val 再執行，用來確認程式真的用了變數
-  runWith: async (code, name, val) => {
-    const re = new RegExp('^(\\s*' + name + '\\s*=\\s*)("[^"\\n]*"|\'[^\'\\n]*\'|-?\\d+(?:\\.\\d+)?)(\\s*(?:#.*)?)$', 'gm');
-    if (!code.match(re)) return null;
-    return exec(code.replace(re, (m, p, v, rest) => p + val + rest));
-  }
-};
-
-const FW = { '（': '(', '）': ')', '，': ',', '：': ':', '「': '"', '」': '"', '“': '"', '”': '"', '＂': '"', '‘': "'", '’': "'", '＝': '=', '＋': '+', '＊': '*', '＞': '>', '＜': '<', '　': '空白（半形空格）' };
-function explain(tb) {
-  const ls = tb.trim().split('\n');
-  const last = ls[ls.length - 1] || '';
-  let ln = null;
-  for (const l of ls) { const m = l.match(/File "<exec>", line (\d+)/); if (m) ln = +m[1]; }
-  let m, zh;
-  if ((m = last.match(/invalid (?:non-printable )?character '(.)'/))) zh = `這行有全形符號「${m[1]}」。Python 只認得半形（英文輸入法）的符號，請換成 ${FW[m[1]] || '半形符號'}。`;
-  else if (/'\(' was never closed/.test(last)) zh = '括號開了沒有關：檢查這行的「(」有沒有對應的「)」。';
-  else if (/unterminated string literal/.test(last)) zh = '引號沒有成對：字串開頭用了 "，結尾也要有 "。';
-  else if (/expected ':'/.test(last)) zh = 'if、elif、else 這一行的最後要加上冒號 :';
-  else if (/expected an indented block/.test(last)) zh = '冒號的下一行要往右縮排（按 Tab），Python 靠縮排知道哪些程式屬於 if 或 else。';
-  else if (/unexpected indent/.test(last)) zh = '這行前面多了空白。不屬於 if 的程式要靠最左邊開始寫。';
-  else if (/unindent does not match|inconsistent use of tabs/.test(last)) zh = '縮排的格數不一致，同一層的程式要對齊（都用 4 格）。';
-  else if (/meant ['"]=='?"?/i.test(last) || /cannot assign to|cannot contain assignment/.test(last)) zh = '判斷「是否相等」要用兩個等號 ==；一個 = 是把值存進變數。';
-  else if ((m = last.match(/name '(.+?)' is not defined/))) {
-    const d = last.match(/Did you mean: '(.+?)'/);
-    zh = `Python 不認得「${m[1]}」。可能是：打錯字（Python 分大小寫，Print 和 print 不一樣）、想印文字卻忘了加引號、或還沒建立這個變數。` + (d ? `你是不是想寫「${d[1]}」？` : '');
-  }
-  else if (/can only concatenate str|unsupported operand type\(s\) for \+: '(int|float)' and 'str'/.test(last)) zh = '文字（字串）和數字不能直接用 + 接起來。試試 f-string，例如 print(f"我今年 {age} 歲")。';
-  else if (/division by zero/.test(last)) zh = '不能除以 0。';
-  else if (/invalid decimal literal/.test(last)) zh = '數字後面直接接了文字。文字要放在引號裡，例如 "3歲"。';
-  else if (/Perhaps you forgot a comma/.test(last)) zh = '這裡可能少了逗號或運算符號，也可能是文字忘了加引號。';
-  else if (/invalid syntax/.test(last)) zh = '這行的寫法 Python 看不懂。檢查括號、引號、冒號是否完整，符號是不是半形。';
-  else zh = '程式執行時出錯了，請看下面的原始錯誤訊息。';
-  return { last, ln, zh };
-}
-
-async function runIt() {
-  if (!py || busy) return;
-  busy = true; runBtn.disabled = true; runBtn.textContent = '執行中…';
-  clearErr(); fb.className = 'fb'; fb.innerHTML = '';
-  const st = step(), k = key(), code = getCode();
-  try {
-    const r = await exec(code);
-    outEl.innerHTML = r.out.map(esc).join('\n');
-    if (r.err) {
-      const x = explain(r.err);
-      outEl.insertAdjacentHTML('beforeend', (r.out.length ? '\n' : '') + `<span class="e">${esc(x.last)}</span>`);
-      if (cm && x.ln && x.ln <= cm.lineCount()) { errLine = x.ln - 1; cm.addLineClass(errLine, 'background', 'errline'); }
-      fb.className = 'fb no';
-      fb.innerHTML = `<h3>${x.ln ? `第 ${x.ln} 行出錯了` : '程式出錯了'}</h3><p></p><p class="why"></p>`;
-      fb.querySelector('p').textContent = x.zh;
-      fb.querySelector('.why').textContent = '原始訊息：' + x.last;
-    } else {
-      if (!r.out.length) outEl.innerHTML = '<span class="dim">（程式跑完了，但沒有印出任何東西）</span>';
-      const res = await st.check(r, helper);
-      if (res === true) {
-        S.done[k] = 1; save();
-        const [li, si] = S.cur, last = li === L.length - 1 && si === L[li].steps.length - 1;
-        const nx = si + 1 < L[li].steps.length ? [li, si + 1] : (li + 1 < L.length ? [li + 1, 0] : null);
-        render(); setCode(code); outEl.innerHTML = r.out.map(esc).join('\n');
-        fb.className = 'fb ok';
-        if (Object.keys(S.done).length === TOTAL) fb.innerHTML = `<h3>恭喜！三堂課全部完成</h3><p>你已經會用 print 輸出、用變數存資料、用 if 讓程式做決定，這是所有程式的基本功。下一課會是 for 迴圈：讓程式重複做事（原型尚未提供）。</p>`;
-        else fb.innerHTML = `<h3>${last ? '這一步完成了' : '答對了！'}</h3><p>${si + 1 === L[li].steps.length && nx ? `第 ${li + 1} 課完成，接下來是「${L[nx[0]].title}」。` : '做得好，繼續下一步。'}</p>` + (nx ? `<button class="next" type="button" data-go="${nx.join('-')}">下一步 →</button>` : '');
-      } else {
-        fb.className = 'fb no';
-        fb.innerHTML = '<h3>還差一點</h3><p></p>';
-        fb.querySelector('p').textContent = res;
-      }
-    }
-  } catch (e) {
-    outEl.innerHTML = `<span class="e">${esc(e.message || e)}</span>`;
-  }
-  busy = false; runBtn.disabled = false; runBtn.textContent = '▶ 執行';
-}
-
-document.addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.l !== undefined) go(+t.dataset.l, 0);
-  else if (t.dataset.s !== undefined) go(S.cur[0], +t.dataset.s);
-  else if (t.dataset.go) { const [a, b] = t.dataset.go.split('-').map(Number); go(a, b); }
-  else if (t.hasAttribute('data-ex')) { setCode(t.closest('.exw').querySelector('pre').textContent + '\n'); saveDraft(); (cm || ta).focus(); }
-  else if (t.id === 'hintBtn') showHint();
-  else if (t.id === 'reset') { setCode(step().starter); saveDraft(); fb.className = 'fb'; }
-  else if (t.id === 'run') runIt();
-});
-
-async function bootPy() {
-  const status = $('#status'), t0 = Date.now();
-  const tick = setInterval(() => { status.textContent = `載入中 ${Math.round((Date.now() - t0) / 1000)} 秒`; }, 1000);
-  const errs = [];
-  let failNow = () => {};
-  const failP = new Promise((_, rej) => { failNow = rej; setTimeout(() => rej(new Error('等待超過 90 秒')), 90000); });
-  const note = m => {
-    const s = String(m && (m.message || m) || '').slice(0, 300);
-    if (s && !errs.includes(s)) errs.push(s);
-    if (/wasm|CompileError|Refused|安全政策/i.test(s)) failNow(new Error(s));
-  };
-  const oe = console.error, ow = console.warn;
-  console.error = (...a) => { note(a.map(x => x && x.message || x).join(' ')); oe.apply(console, a); };
-  console.warn = (...a) => { note(a.map(x => x && x.message || x).join(' ')); ow.apply(console, a); };
-  const onErr = e => note(e.reason || e.error || e.message);
-  window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onErr);
-  const onCsp = e => note(`安全政策擋下：${e.violatedDirective} ${e.blockedURI}`);
-  document.addEventListener('securitypolicyviolation', onCsp);
-  try {
-    if (!window.loadPyodide) throw new Error('Pyodide 的載入程式沒有下載成功');
-    py = await Promise.race([
-      loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' }),
-      failP
-    ]);
-    status.textContent = 'Python 3 已就緒';
-    runBtn.disabled = false; runBtn.textContent = '▶ 執行';
-    outEl.innerHTML = '<span class="dim">Python 準備好了。按「執行」後，結果會出現在這裡。</span>';
-  } catch (e) {
-    note(e);
-    status.textContent = '';
-    runBtn.textContent = '無法載入';
-    outEl.innerHTML = '<span class="e">Python 載入失敗。請重新整理頁面再試一次；如果還是不行，把下面的訊息提供給開發者：</span>\n' + errs.map(x => '<span class="dim">' + esc(x) + '</span>').join('\n');
-  } finally {
-    clearInterval(tick); console.error = oe; console.warn = ow;
-    window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onErr);
-    document.removeEventListener('securitypolicyviolation', onCsp);
-  }
-}
-
-function start(d) {
-  try { const j = JSON.parse(localStorage.getItem('pyhand-v1') || 'null'); if (j) S = Object.assign(S, j); } catch (e) {}
-  if (d && d.done) S = Object.assign(S, d);
-  if (!L[S.cur[0]] || !L[S.cur[0]].steps[S.cur[1]]) S.cur = [0, 0];
-  mkEditor(); render(); bootPy();
-}
-window.claude?.hot?.snapshot?.(() => S);
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-}
-</script>
+<script src="js/course.js"></script>
+<script src="lessons/01-print.js"></script>
+<script src="lessons/02-var.js"></script>
+<script src="lessons/03-input.js"></script>
+<script src="lessons/04-if.js"></script>
+<script src="lessons/05-for.js"></script>
+<script src="lessons/06-while.js"></script>
+<script src="lessons/07-list.js"></script>
+<script src="lessons/08-def.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
